@@ -1,47 +1,96 @@
-import { ViewTransition, startTransition, useMemo, useState } from "octane";
+import { useEffect, useLayoutEffect, useRef, useState } from "octane";
 import type { Demo } from "@/demos";
 import { highlight } from "@/lib/highlight";
+import Icon from "./Icon.btsx";
 module
-  type View = "preview" | "btsx" | 'tsrx' | 'css';
-  const VIEWS: View[] = ["preview", "btsx"];
+  const views = ["Preview", "CSS", "TSX", "TSRX", "BTSX"] as const;
+  type View = typeof views[number];
+  const labels = { CSS: "Tailwind 4", TSX: "React", TSRX: "Octane", BTSX: "Beast" };
 
-props { demo, number }: { demo: Demo; number: string }
-setup const [view, setView] = useState<View>("preview");
-setup const html = useMemo(() => highlight(demo.source));
+props { demo }: { demo: Demo }
+setup const [view, setView] = useState<View>("Preview");
+setup const [run, setRun] = useState(0);
+setup const [expanded, setExpanded] = useState(false);
+setup const [message, setMessage] = useState("");
+setup const timer = useRef<number | undefined>(undefined);
+setup const frame = useRef<HTMLDivElement | null>(null);
 setup const Stage = demo.component;
-setup const show = (next: View) => startTransition(() => setView(next));
+setup const [sources, setSources] = useState<Record<string, string> | null>(null);
+setup const source = sources?.[view] ?? "";
+setup
+  useEffect(() => {
+    if (view === "Preview" || sources) return;
+    let active = true;
+    import("virtual:demo-sources").then(({default: files}) => {
+      if (active) setSources(files[demo.file]);
+    }).catch(() => { if (active) setMessage("Could not load code. Try again."); });
+    return () => { active = false; };
+  }, [view, sources]);
+setup
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useLayoutEffect(() => {
+    if (!expanded) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setExpanded(false);
+    };
+    document.body.style.overflow = "hidden";
+    const outside = document.querySelectorAll<HTMLElement>(".mast, .hero, .tier-bar, .picker, footer.wrap, .skip");
+    outside.forEach(el => el.inert = true);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.removeProperty("overflow");
+      outside.forEach(el => el.inert = false);
+    };
+  }, [expanded]);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(source);
+      setMessage("Copied");
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(frame.current!.querySelector("pre")!);
+      window.getSelection()?.removeAllRanges();
+      window.getSelection()?.addRange(range);
+      setMessage("Selected");
+    }
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setMessage(""), 1700);
+  };
 
-// Fills the demo panel: info on the left, the stage stretching to the bottom
-// on the right. On narrow screens they stack and the frame scrolls inside.
-article(id={demo.id} className="flex h-full min-h-0 flex-col gap-6 overflow-y-auto py-6 lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-14 lg:overflow-visible lg:py-8")
-  header(className="hidden md:flex shrink-0 flex-col gap-4")
-    // span(className="font-thin text-xs text-muted/50") #{number}
-    h3(className="m-0 text-[clamp(1.9rem,3.2vw,2.8rem)] font-medium leading-[1.02] tracking-[-0.045em]") #{demo.title}
-    p(className="hidden md:inline m-0 max-w-md text-sm leading-relaxed text-muted") #{demo.blurb}
-    ul(className="hidden md:flex m-0 list-none flex-wrap gap-2 p-0" aria-label="APIs used")
+article(aria-label={demo.title})
+  div.frame(ref={frame} className={expanded ? "expanded" : ""})
+    div.toolbar
+      div.views(role="group" aria-label="View source or preview")
+        each option in views key option
+          button(type="button" aria-pressed={view === option} onClick={() => { setMessage(""); setView(option); }})
+            if option === "Preview"
+              Icon(name="eye" size={16})
+            | #{option}
+      div.tools
+        if view === "Preview"
+          button.icon-button(type="button" aria-label="Reset example" title="Reset example" onClick={() => setRun(run + 1)})
+            Icon(name="reset")
+        else
+          button.icon-button(type="button" aria-label="Copy code" title="Copy code" disabled={!source} onClick={copy})
+            Icon(name={message ? "check" : "copy"})
+        button.icon-button(type="button" aria-label={expanded ? "Exit full screen" : "Full screen"} title={expanded ? "Exit full screen" : "Full screen"} onClick={() => setExpanded(!expanded)})
+          Icon(name={expanded ? "close" : "expand"})
+    div.stage(hidden={view !== "Preview"})
+      each id in [run] key id
+        div.stage-inner
+          Stage
+    if view !== "Preview"
+      fragment
+        div.source-label
+          span #{labels[view]} · #{demo.file.split("/").pop()?.split(".")[0]}.#{view.toLowerCase()}
+          span(role="status") #{message}
+        each language in [view] key language
+          pre(tabIndex={0})
+            code(dangerouslySetInnerHTML={{ __html: highlight(source || (message ? "" : "Loading…"), view === "CSS") }})
+  div.details
+    h2 #{demo.title}
+    p #{demo.blurb}
+    ul(aria-label="APIs used")
       each api in demo.apis key api
         li.chip #{api}
-    // p(className="m-0 pt-2 font-mono text-[0.7rem] text-muted") ↳ #{demo.origin}
-  div(className="flex md:min-h-[42rem] min-w-0 flex-1 flex-col overflow-hidden border border-line rounded-[1.75rem] bg-panel lg:min-h-0")
-    div(className="flex shrink-0 items-center justify-between gap-4 border-b border-line/50 py-2 pr-5 pl-2")
-      div(className="flex gap-1" role="tablist" aria-label={`${demo.title} view`})
-        each option in VIEWS key option
-          button(
-            ~ type="button"
-            ~ role="tab"
-            ~ aria-selected={view === option}
-            ~ className={`vt-focus cursor-pointer rounded-full border-0 px-4 py-2 text-sm transition-colors ${view === option ? "bg-panel-2 text-ink" : "bg-transparent text-muted hover:text-ink"}`}
-            ~ onClick={() => show(option)}
-            ~ )
-            | #{option}
-      // code(className="hidden truncate font-mono text-[0.7rem] text-muted sm:block") #{demo.file}
-      code(className="hidden truncate font-mono text-[0.7rem] text-muted sm:block capitalize") #{demo.origin}
-    // update="none": the demo's own boundaries animate inside, the frame never does.
-    if view === "preview"
-      ViewTransition(enter="glide" exit="fade" update="none")
-        div(className="grid min-h-0 flex-1 place-items-start overflow-auto p-4 sm:p-6 md:p-10")
-          Stage
-    else
-      ViewTransition(enter="fade" exit="fade" update="none")
-        pre(className="m-0 min-h-0 flex-1 overflow-auto p-6 text-[0.78rem] leading-[1.7]")
-          code(className="font-mono [font-variant-ligatures:none]" dangerouslySetInnerHTML={{ __html: html }})

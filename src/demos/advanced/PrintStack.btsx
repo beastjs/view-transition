@@ -1,0 +1,22 @@
+import { ViewTransition, startTransition, useState } from "octane";
+module
+  const PRINTS = ["mist", "city", "dunes", "eclipse", "tide", "range"];
+  const ROTATION = [-21, 22, -12, 13, -5, 4];
+
+setup const [spread, setSpread] = useState(false);
+setup
+  const toggle = () => startTransition(() => setSpread(!spread));
+
+button(type="button" aria-expanded={spread} onClick={toggle} className="flex w-full max-w-md flex-col items-center gap-6")
+  span(className="grid aspect-[3/2] w-full grid-cols-3 grid-rows-2 place-items-center gap-3")
+    each print, i in PRINTS key print
+      // Delay each print by its distance from the top of the stack.
+      ViewTransition(name={`print-${print}`} update="fan" onUpdate={(instance) => {
+        ~ const delay = (spread ? PRINTS.length - i - 1 : i) * 36;
+        ~ for (const animation of instance.group.getAnimations()) {
+        ~   if (Number(animation.effect?.getComputedTiming().duration) > 1) animation.effect?.updateTiming({ delay, fill: "both" });
+        ~ }
+        ~ }})
+        span(className={`aspect-square rounded-xl bg-white p-1.5 shadow-xl ${spread ? "w-full" : "col-span-full row-span-full w-[48%]"}`} style={{ transform: spread ? "none" : `rotate(${ROTATION[i]}deg)` }})
+          img(src={`/prints/${print}.svg`} alt="" className="w-full rounded-lg")
+  span(className="rounded-full border border-line bg-panel-2 px-5 py-3 text-sm") #{spread ? "Stack prints" : "Spread prints"}

@@ -8,6 +8,6 @@ declare module '*.btsx' {
 }
 
 declare module 'virtual:demo-sources' {
-  const sources: Record<string, string>
+  const sources: Record<string, Record<"CSS" | "TSX" | "TSRX" | "BTSX", string>>
   export default sources
 }

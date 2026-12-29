@@ -18,24 +18,24 @@ setup
 
 // Six columns: three cards of two, or — with one open — the open card across
 // the top and the other two at three each underneath.
-div(className="grid w-full grid-cols-1 gap-3 self-start sm:grid-cols-6")
+div(className="grid w-full grid-cols-6 gap-2 sm:gap-3")
   each card in CARDS key card.id
     // One persistent boundary per card, so the frame *updates* while the art
     // and title — shared names in both layouts — travel on their own paths.
     ViewTransition(name={`m-card-${card.id}`} update={frameClass(card.id)})
       if selection.open === card.id
-        article(className="order-first col-span-full grid cursor-pointer gap-5 rounded-[1.5rem] bg-panel-2 p-4 lg:grid-cols-[1.1fr_1fr]" onClick={() => select(null)})
+        article(tabIndex={0} role="button" aria-expanded={true} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") {e.preventDefault(); select(null);} }} className="order-first col-span-full grid cursor-pointer gap-2 rounded-[1.5rem] bg-panel-2 p-3 sm:p-4 sm:gap-5 lg:grid-cols-[1.1fr_1fr]" onClick={() => select(null)})
           ViewTransition(name={`m-card-art-${card.id}`} share="grow round-20")
-            div(className={`art ${card.art} min-h-24 md:min-h-52 rounded-[1.25rem]`})
-          div(className="flex flex-col gap-3 p-2")
+            div(className={`art ${card.art} min-h-20 lg:min-h-52 rounded-[1.25rem]`})
+          div(className="flex flex-col gap-2 p-1 sm:p-2 sm:gap-3")
             ViewTransition(name={`m-card-title-${card.id}`} share="text-zoom")
-              h3(className="m-0 w-fittext-3xl font-medium tracking-[-0.04em]") #{card.title}
-            p(className="m-0 text-sm leading-relaxed text-muted") #{card.body}
-            span(className="mt-auto text-xs text-muted") click to close
+              h3(className="m-0 w-fit text-xl sm:text-3xl font-medium tracking-[-0.04em]") #{card.title}
+            p(className="m-0 text-sm leading-snug sm:leading-relaxed text-muted") #{card.body}
+            span(className="mt-auto text-xs text-muted") Close ×
       else
-        article(className={`cursor-pointer rounded-[1.5rem] bg-panel-2 p-0 md:p-3 transition-colors hover:bg-panel ${selection.open === null ? "sm:col-span-2" : "sm:col-span-3"}`} onClick={() => select(card.id)})
+        article(tabIndex={0} role="button" aria-label={card.title} aria-expanded={false} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") {e.preventDefault(); select(card.id);} }} className={`cursor-pointer rounded-[1.5rem] bg-panel-2 p-2 md:p-3 transition-colors hover:bg-panel ${selection.open === null ? "col-span-full flex items-center gap-3 sm:block sm:col-span-2" : "col-span-3"}`} onClick={() => select(card.id)})
           ViewTransition(name={`m-card-art-${card.id}`} share="shrink round-20" update="grow round-20")
-            div(className={`art ${card.art} h-28 rounded-[1.25rem]`})
-          div(className="hidden md:flex px-1 pt-3")
+            div(className={`art ${card.art} h-14 sm:h-28 rounded-[1.25rem] ${selection.open === null ? "w-20 sm:w-auto" : "w-full"}`})
+          div(className="flex px-1 py-1 sm:pt-3")
             ViewTransition(name={`m-card-title-${card.id}`} share="text-zoom" update="text-zoom")
-              h3(className="m-0 w-fit text-base md:text-lg font-medium tracking-[-0.02em]") #{card.title}
+              h3(className="m-0 w-fit text-sm md:text-lg font-medium tracking-[-0.02em]") #{card.title}

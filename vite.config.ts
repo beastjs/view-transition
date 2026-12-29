@@ -1,3 +1,5 @@
+import { sources } from './build/sources.ts'
+import postcss from 'postcss'
 import { beastDevtools } from '@beastjs/devtools'
 import tailwindcss from '@tailwindcss/vite'
 import { beastOctane } from 'beast-tsrx/vite'
@@ -9,9 +11,8 @@ import { defineConfig, type Plugin } from 'vite'
 const demosDir = fileURLToPath(new URL('./src/demos', import.meta.url))
 
 /**
- * Exposes every demo's .btsx source as a string map so the page can show the
- * exact code it runs. (A `?raw` import would still be claimed by Beast's
- * transform, which matches on the file extension alone.)
+ * Generate the gallery's on-demand source module at build time. Read the
+ * original files here because Beast also transforms `.btsx?raw` imports.
  */
 function demoSources(): Plugin {
   const id = 'virtual:demo-sources'
@@ -19,16 +20,21 @@ function demoSources(): Plugin {
   return {
     name: 'demo-sources',
     resolveId: (source) => (source === id ? resolved : undefined),
-    load(loadId) {
+    async load(loadId) {
       if (loadId !== resolved) return
       const files = readdirSync(demosDir, { recursive: true, encoding: 'utf8' }).filter((file) =>
         file.endsWith('.btsx')
       )
-      const map: Record<string, string> = {}
+      const map: Record<string, Awaited<ReturnType<typeof sources>>> = {}
+      const read = (path: string) => {
+        this.addWatchFile(path)
+        return readFileSync(path, 'utf8')
+      }
+      const css = postcss.parse(read(join(demosDir, '../style.css')))
+      const theme = read(join(demosDir, '../lib/theme.ts'))
       for (const file of files) {
         const path = join(demosDir, file)
-        this.addWatchFile(path)
-        map[`./${file.replaceAll('\\', '/')}`] = readFileSync(path, 'utf8')
+        map[`./${file.replaceAll('\\', '/')}`] = await sources(file, read(path), css, theme)
       }
       return `export default ${JSON.stringify(map)};`
     }

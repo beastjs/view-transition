@@ -29,14 +29,14 @@ module
     list: "grid-cols-1 grid-rows-4",
     // the table owns the columns (six on wider screens, three on phones):
     // provider takes the rest, the others size to their widest entry
-    table: "grid-cols-[minmax(0,1fr)_auto_auto] sm:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto_auto] gap-x-2 sm:gap-x-3 grid-rows-[auto_repeat(4,minmax(0,1fr))]"
+    table: "grid-cols-[minmax(0,1fr)_auto_auto] @xl:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto_auto] gap-x-2 @xl:gap-x-3 grid-rows-[auto_repeat(4,minmax(0,1fr))]"
   };
   // header and rows borrow the table's columns through subgrid
-  const TABLE_COLUMNS = "col-span-3 sm:col-span-6 grid grid-cols-subgrid items-center px-3 sm:px-4";
+  const TABLE_COLUMNS = "col-span-3 @xl:col-span-6 grid grid-cols-subgrid items-center px-2 @xl:px-4";
   // Opening details unfolds the panel over the whole area; closing folds it
   // back into its card or row; a layout switch just stretches it.
   const PANEL = { open: "unfold round-12", close: "fold round-12", default: "stretch round-12" };
-  const trendColor = (delta: string) => (delta.startsWith("+") ? "text-accent" : "text-muted");
+  const trendColor = (delta: string) => (delta.startsWith("+") ? "text-accent-text" : "text-muted");
 
   interface FieldProps { name: string; text: string; className?: string; role?: string }
 
@@ -73,88 +73,86 @@ setup
   // Octane never starts a view transition for it.)
   const toggleCompact = () => setCompact((value) => !value);
 
-div(className="flex w-full flex-col gap-4")
+div(className="@container flex w-full flex-col gap-4")
   div(className="flex flex-wrap items-center gap-2")
     each option in LAYOUTS key option
       button.vt-btn(type="button" aria-pressed={layout === option} onClick={() => switchLayout(option)}) #{option}
-    span(className="mx-2 h-6 w-px bg-line md:inline hidden")
-    button.vt-btn(type="button" aria-pressed={compact} aria-controls="a-dash-side" onClick={toggleCompact} className='md:inline hidden') compact
-    span(className="ml-auto font-mono text-[0.68rem] text-muted md:inline hidden") sample figures
+    span(className="mx-2 h-6 w-px bg-line @2xl:inline hidden")
+    button.vt-btn(type="button" aria-pressed={compact} aria-controls="a-dash-side" onClick={toggleCompact} className='@2xl:inline hidden') compact
+    span(className="ml-auto font-mono text-[0.68rem] text-muted @2xl:inline hidden") sample figures
   // A fixed height that every view fills exactly, so switching never resizes the frame.
-  div(className="flex h-76 gap-3 rounded-[1.25rem] bg-paper p-3")
-    // Labels are always rendered and never wrap; the aside clips them, so they
-    // are covered and revealed smoothly as the width animates. On phones it is
-    // always the icon rail — the content needs the room.
-    aside#a-dash-side(aria-label="Sections" className={`flex shrink-0 flex-col gap-1 self-start overflow-hidden rounded-xl bg-panel-2 p-2 transition-[width] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${compact ? "w-12" : "w-12 sm:w-36"}`})
+  div(className="flex h-76 gap-3 rounded-[1.25rem] bg-paper p-2 @xl:p-3")
+    // Keep all the space for the data when the preview is narrow.
+    aside#a-dash-side(aria-label="Sections" className={`hidden @2xl:flex shrink-0 flex-col gap-1 self-start overflow-hidden rounded-xl bg-panel-2 p-2 transition-[width] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${compact ? "w-12" : "w-12 @xl:w-36"}`})
       each item in NAV key item.label
         div(className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm")
           span(className="w-4 shrink-0 text-center") #{item.icon}
-          span(aria-hidden={compact} className={`whitespace-nowrap transition-opacity duration-300 ${compact ? "opacity-0" : "opacity-0 sm:opacity-100"}`}) #{item.label}
-    div(role={layout === "table" && !selected ? "table" : undefined} aria-label={layout === "table" && !selected ? "Providers" : undefined} className={`grid min-w-0 flex-1 gap-3 ${AREA[layout]}`})
+          span(aria-hidden={compact} className={`whitespace-nowrap transition-opacity duration-300 ${compact ? "opacity-0" : "opacity-0 @xl:opacity-100"}`}) #{item.label}
+    div(role={layout === "table" && !selected ? "table" : undefined} aria-label={layout === "table" && !selected ? "Providers" : undefined} className={`grid min-w-0 flex-1 gap-2 @xl:gap-3 ${AREA[layout]}`})
       // The header row exists only as a table overview: it rises in, and fades out.
       if layout === "table" && !selected
         ViewTransition(enter="rise" exit="fade")
           div(role="row" className={`${TABLE_COLUMNS} pt-1 font-mono text-[0.68rem] text-muted`})
             span(role="columnheader") provider
-            span(role="columnheader" className="hidden sm:block") model
+            span(role="columnheader" className="hidden @xl:block") model
             span(role="columnheader" className="justify-self-end") context
-            span(role="columnheader" className="hidden justify-self-end sm:block") speed
-            span(role="columnheader" className="hidden justify-self-end sm:block") price
+            span(role="columnheader" className="hidden justify-self-end @xl:block") speed
+            span(role="columnheader" className="hidden justify-self-end @xl:block") price
             // "Δ" on narrow screens; the full word is the accessible name everywhere.
             span(role="columnheader" aria-label="trend" className="justify-self-end")
-              span(className="sm:hidden") Δ
-              span(className="hidden sm:inline") trend
+              span(className="@xl:hidden") Δ
+              span(className="hidden @xl:inline") trend
       each p in PROVIDERS key p.id
         // One persistent boundary per provider. Its markup swaps between card,
         // row, table row and details, so the named text inside shares across
         // the swap; the others sink away while one provider is open.
         ViewTransition(name={`a-p-${p.id}`} update={PANEL} enter="rise" exit="sink")
           if selected === p.id
-            article(className="col-span-full row-span-full flex min-w-0 flex-col gap-3 rounded-xl bg-panel-2 p-4 sm:gap-4 sm:p-5")
+            article(className="col-span-full row-span-full flex min-w-0 flex-col gap-3 rounded-xl bg-panel-2 p-3 @xl:gap-4 @xl:p-5")
               div(className="flex items-start justify-between gap-3")
                 div(className="flex min-w-0 flex-wrap items-baseline gap-x-3")
-                  Field(name={`a-p-name-${p.id}`} text={p.name} className="text-xl font-medium tracking-[-0.03em] sm:text-2xl")
+                  Field(name={`a-p-name-${p.id}`} text={p.name} className="text-xl font-medium tracking-[-0.03em] @xl:text-2xl")
                   Field(name={`a-p-model-${p.id}`} text={p.model} className="text-sm text-muted")
                 ViewTransition(enter="fade" exit="fade")
-                  button.vt-btn(type="button" aria-label="all providers" className="min-h-0 shrink-0 px-3 py-1.5 text-xs" onClick={() => select(null)})
+                  button.vt-btn(type="button" aria-label="all providers" className="min-h-10 shrink-0 px-3 py-1.5 text-xs" onClick={() => select(null)})
                     span(aria-hidden="true") ←
-                    span(aria-hidden="true" className="hidden sm:inline") all providers
-              div(className="grid grid-cols-2 gap-2 sm:grid-cols-4")
-                div(className="flex flex-col gap-1 rounded-lg bg-panel p-2 sm:p-3")
+                    span(aria-hidden="true" className="hidden @xl:inline") all providers
+              div(className="grid grid-cols-2 gap-2 @xl:grid-cols-4")
+                div(className="flex flex-col gap-1 rounded-lg bg-panel p-2 @xl:p-3")
                   span.eyebrow context
-                  Field(name={`a-p-value-${p.id}`} text={p.context} className="whitespace-nowrap text-lg font-medium tracking-[-0.03em] sm:text-xl")
-                div(className="flex flex-col gap-1 rounded-lg bg-panel p-2 sm:p-3")
+                  Field(name={`a-p-value-${p.id}`} text={p.context} className="whitespace-nowrap text-base @xl:text-lg font-medium tracking-[-0.03em] @xl:text-xl")
+                div(className="flex flex-col gap-1 rounded-lg bg-panel p-2 @xl:p-3")
                   span.eyebrow speed
-                  Field(name={`a-p-speed-${p.id}`} text={p.speed} className="whitespace-nowrap font-mono text-xs sm:text-sm")
-                div(className="flex flex-col gap-1 rounded-lg bg-panel p-2 sm:p-3")
+                  Field(name={`a-p-speed-${p.id}`} text={p.speed} className="whitespace-nowrap font-mono text-xs @xl:text-sm")
+                div(className="flex flex-col gap-1 rounded-lg bg-panel p-2 @xl:p-3")
                   span.eyebrow price
-                    span(className="hidden normal-case sm:inline") &nbsp;/ Mtok
-                  Field(name={`a-p-price-${p.id}`} text={p.price} className="whitespace-nowrap font-mono text-xs sm:text-sm")
-                div(className="flex flex-col gap-1 rounded-lg bg-panel p-2 sm:p-3")
+                    span(className="hidden normal-case @xl:inline") &nbsp;/ Mtok
+                  Field(name={`a-p-price-${p.id}`} text={p.price} className="whitespace-nowrap font-mono text-xs @xl:text-sm")
+                div(className="flex flex-col gap-1 rounded-lg bg-panel p-2 @xl:p-3")
                   span.eyebrow trend
-                  Field(name={`a-p-delta-${p.id}`} text={p.delta} className={`whitespace-nowrap font-mono text-xs sm:text-sm ${trendColor(p.delta)}`})
+                  Field(name={`a-p-delta-${p.id}`} text={p.delta} className={`whitespace-nowrap font-mono text-xs @xl:text-sm ${trendColor(p.delta)}`})
               // Detail-only content rises in once the panel has opened.
               ViewTransition(enter="rise" exit="fade")
                 div(className="flex flex-col gap-2")
-                  p(className="m-0 hidden text-sm leading-relaxed text-muted sm:block") Sample profile — the figures on this page are illustrative, not benchmarks.
+                  p(className="m-0 hidden text-sm leading-relaxed text-muted @xl:block") Sample profile — the figures on this page are illustrative, not benchmarks.
                   // one row of chips on phones (scrolls if it must), wrapping on wider screens
-                  div(className="flex gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-visible")
+                  div(className="flex gap-1.5 flex-wrap")
                     each mode in p.modes key mode
                       span.chip #{mode}
           elseif selected === null
             if layout === "table"
               article(role="row" tabIndex={0} aria-label={`${p.name} details`} className={`${TABLE_COLUMNS} vt-focus min-w-0 cursor-pointer rounded-xl bg-panel-2 hover:bg-panel`} onClick={() => select(p.id)} onKeyDown={(event) => openOnKey(event, p.id)})
                 Field(role="cell" name={`a-p-name-${p.id}`} text={p.name} className="text-sm font-medium")
-                Field(role="cell" name={`a-p-model-${p.id}`} text={p.model} className="hidden text-sm text-muted sm:block")
-                Field(role="cell" name={`a-p-value-${p.id}`} text={p.context} className="justify-self-end text-lg font-medium tracking-[-0.03em]")
-                Field(role="cell" name={`a-p-speed-${p.id}`} text={p.speed} className="hidden justify-self-end font-mono text-xs text-muted sm:block")
-                Field(role="cell" name={`a-p-price-${p.id}`} text={p.price} className="hidden justify-self-end font-mono text-xs text-muted sm:block")
+                Field(role="cell" name={`a-p-model-${p.id}`} text={p.model} className="hidden text-sm text-muted @xl:block")
+                Field(role="cell" name={`a-p-value-${p.id}`} text={p.context} className="justify-self-end text-base @xl:text-lg font-medium tracking-[-0.03em]")
+                Field(role="cell" name={`a-p-speed-${p.id}`} text={p.speed} className="hidden justify-self-end font-mono text-xs text-muted @xl:block")
+                Field(role="cell" name={`a-p-price-${p.id}`} text={p.price} className="hidden justify-self-end font-mono text-xs text-muted @xl:block")
                 Field(role="cell" name={`a-p-delta-${p.id}`} text={p.delta} className={`justify-self-end font-mono text-xs ${trendColor(p.delta)}`})
             else
-              article(tabIndex={0} role="button" aria-label={`${p.name} details`} className={`vt-focus min-w-0 cursor-pointer rounded-xl bg-panel-2 p-3 hover:bg-panel sm:p-4 ${layout === "grid" ? "flex flex-col items-start gap-3" : "flex items-center gap-4"}`} onClick={() => select(p.id)} onKeyDown={(event) => openOnKey(event, p.id)})
+              article(tabIndex={0} role="button" aria-label={`${p.name} details`} className={`vt-focus min-w-0 cursor-pointer rounded-xl bg-panel-2 p-2 hover:bg-panel @xl:p-4 ${layout === "grid" ? "flex flex-col items-start gap-3" : "flex items-center gap-2 @xl:gap-4"}`} onClick={() => select(p.id)} onKeyDown={(event) => openOnKey(event, p.id)})
                 // name and model share a line where they fit, and wrap where they don't
                 div(className="flex min-w-0 flex-wrap items-baseline gap-x-2")
                   Field(name={`a-p-name-${p.id}`} text={p.name} className="text-sm font-medium")
                   Field(name={`a-p-model-${p.id}`} text={p.model} className="text-xs text-muted")
-                Field(name={`a-p-value-${p.id}`} text={p.context} className={`font-medium tracking-[-0.04em] ${layout === "grid" ? "text-2xl sm:text-3xl" : "ml-auto text-xl"}`})
+                Field(name={`a-p-value-${p.id}`} text={p.context} className={`font-medium tracking-[-0.04em] ${layout === "grid" ? "text-2xl @xl:text-3xl" : "ml-auto text-base @xl:text-xl"}`})
                 Field(name={`a-p-delta-${p.id}`} text={p.delta} className={`font-mono text-xs ${trendColor(p.delta)}`})

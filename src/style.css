@@ -1,8 +1,11 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+@import './gallery.css';
 
 @theme {
-  --font-sans: Onest, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /* `inline` makes utilities read var(--paper) etc. where they are used, so the
@@ -16,28 +19,30 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
   --color-octane: var(--octane);
 }
 
 /* ---------------------------------------------------------------------------
- * Theme — charcoal by default (okc.media mood), paper when `.light` is set on
+ * Theme — charcoal by default, paper when `.light` is set on
  * the app shell. The shell owns the class so the circular-reveal demo can swap
  * it inside a transition commit.
  * ------------------------------------------------------------------------- */
 :root,
 .shell {
-  --paper: #222222;
-  --panel: #2a2a2a;
-  --panel-2: #323232;
+  --paper: #0c0c0d;
+  --panel: #131314;
+  --panel-2: #232325;
   --ink: #fefefe;
-  --muted: #8d8d88;
+  --muted: #a4a4a9;
   --line: rgb(255 255 255 / 0.12);
-  --accent: #ff415a;
+  --accent: oklch(0.664 0.224 18.98);
+  --accent-text: var(--accent);
   --code-str: #c6f0a6;
   --code-kw: #ff8a9b;
   --code-tag: #9cd0ff;
-  --code-cmt: #6c6c68;
-  --octane: #ff415a;
+  --code-cmt: #969597;
+  --octane: var(--accent);
 }
 
 :root.light,
@@ -46,14 +51,13 @@
   --panel: #f6f6f4;
   --panel-2: #e2e2df;
   --ink: #161616;
-  --muted: #73736f;
+  --muted: #616164;
   --line: rgb(0 0 0 / 0.1);
-  --accent: #e8243f;
+  --accent-text: color-mix(in srgb, var(--accent) 70%, black);
   --code-str: #3c7a16;
   --code-kw: #c2183a;
   --code-tag: #1f5f9e;
-  --code-cmt: #9b9b96;
-  --octane: #ff415a;
+  --code-cmt: #636360;
 }
 
 @layer base {
@@ -95,7 +99,7 @@
 
   ::selection {
     background: var(--accent);
-    color: #fff;
+    color: #0c0c0d;
   }
 }
 
@@ -162,51 +166,6 @@
     text-transform: lowercase;
   }
 
-  /* Hero word carousel — plain CSS on purpose: a document-wide view transition
-   * on a timer would interrupt every demo on the page. */
-  .rotator {
-    display: inline-grid;
-    height: 1.3em;
-    overflow: hidden;
-    vertical-align: top;
-  }
-
-  .rotator > span {
-    grid-area: 1 / 1;
-    animation: rotator 10s infinite;
-    opacity: 0;
-  }
-
-  .rotator > span:nth-child(2) {
-    animation-delay: 2s;
-  }
-  .rotator > span:nth-child(3) {
-    animation-delay: 4s;
-  }
-  .rotator > span:nth-child(4) {
-    animation-delay: 6s;
-  }
-  .rotator > span:nth-child(5) {
-    animation-delay: 8s;
-  }
-
-  @keyframes rotator {
-    0% {
-      opacity: 0;
-      transform: translateY(60%);
-    }
-    4%,
-    18% {
-      opacity: 1;
-      transform: none;
-    }
-    22%,
-    100% {
-      opacity: 0;
-      transform: translateY(-60%);
-    }
-  }
-
   /* Gradient "photographs" used by the gallery demos. */
   .art {
     background-color: var(--panel-2);
@@ -215,7 +174,7 @@
   }
   .art-1 {
     background-image:
-      radial-gradient(circle at 30% 30%, #ff415a, transparent 55%),
+      radial-gradient(circle at 30% 30%, var(--accent), transparent 55%),
       radial-gradient(circle at 75% 70%, #3b2cff, transparent 60%), linear-gradient(135deg, #1b1b1b, #3a3a3a);
   }
   .art-2 {
@@ -232,7 +191,7 @@
   }
   .art-5 {
     background-image:
-      repeating-linear-gradient(45deg, #2a2a2a 0 14px, #333 14px 28px),
+      repeating-linear-gradient(45deg, #131314 0 14px, #333 14px 28px),
       radial-gradient(circle at 50% 50%, #9cd0ff, transparent 60%);
     background-blend-mode: overlay;
   }
@@ -257,7 +216,7 @@
     font-style: italic;
   }
   .tok-vt {
-    color: var(--accent);
+    color: var(--accent-text);
     font-weight: 600;
   }
 }
@@ -1173,84 +1132,16 @@
   animation-duration: 520ms;
 }
 
-/* 9 · site chrome stays on top.
- * Transition snapshots are painted in a layer above the live page, so a demo
- * scrolled up under the fixed header / sticky tier bar would paint over them
- * (and the live header can drop out entirely). Naming the chrome makes it part
- * of every transition, stacked above all demo groups; its own named parts
- * (the theme label, the tier underline) go above that. It looks the same
- * before and after, so only the live new state is shown — no cross-fade.
- * Skipped for the theme reveal, where the root snapshot must carry the header
- * through the circle. */
-:root:not(:active-view-transition-type(theme)) .vt-chrome-header {
-  view-transition-name: app-header;
-}
-:root:not(:active-view-transition-type(theme)) .vt-chrome-nav {
-  view-transition-name: tier-nav;
-}
-
-/* The tier bar is frosted glass. A snapshot carries its translucent paint
- * but not its backdrop-filter, so the group re-applies the blur to whatever
- * is moving underneath it. */
-::view-transition-group(tier-nav) {
-  z-index: 100;
-  backdrop-filter: blur(24px);
-}
-::view-transition-group(app-header) {
-  z-index: 101;
-}
-::view-transition-group(tier-underline) {
-  z-index: 102;
-}
-::view-transition-group(theme-toggle-label) {
-  z-index: 103;
-}
-
-::view-transition-old(app-header),
-::view-transition-old(tier-nav) {
-  animation: none;
-  opacity: 0;
-}
-::view-transition-new(app-header),
-::view-transition-new(tier-nav) {
-  animation: none;
-}
-
-/* demo-in-* — the page swapping demos. Plain CSS on the incoming frame, not a
- * view transition: a document transition would also snapshot every boundary
- * inside the demos and set them animating on their own. */
-.demo-in-forward {
-  animation: 560ms var(--vt-ease) backwards demo-in-forward;
-}
-.demo-in-backward {
-  animation: 560ms var(--vt-ease) backwards demo-in-backward;
-}
-
-@keyframes demo-in-forward {
-  from {
-    opacity: 0;
-    transform: translateX(3%);
-    filter: blur(6px);
-  }
-}
-@keyframes demo-in-backward {
-  from {
-    opacity: 0;
-    transform: translateX(-3%);
-    filter: blur(6px);
-  }
-}
-
-/* Slow-mo toggle in the header — the DevTools trick, as a switch. */
-:root.slowmo::view-transition-group(*),
-:root.slowmo::view-transition-image-pair(*),
-:root.slowmo::view-transition-old(*),
-:root.slowmo::view-transition-new(*) {
+/* Slow motion toggle in the tier bar — the DevTools trick, as a switch. */
+:where(.slowmo)::view-transition-group(*),
+:where(.slowmo)::view-transition-image-pair(*),
+:where(.slowmo)::view-transition-old(*),
+:where(.slowmo)::view-transition-new(*) {
   animation-duration: 1.8s !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html, .catalog {
     scroll-behavior: auto;
   }
 
@@ -1260,31 +1151,158 @@
     transition-duration: 0.01ms !important;
   }
 
-  .rotator > span,
-  .demo-in-forward,
-  .demo-in-backward {
-    animation: none;
-  }
-
-  .rotator > span:first-child {
-    opacity: 1;
-  }
-
-  ::view-transition-group(*),
-  ::view-transition-image-pair(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
+  :root::view-transition-group(*),
+  :root::view-transition-image-pair(*),
+  :root::view-transition-old(*),
+  :root::view-transition-new(*) {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
   }
 }
 
-body {
-  -ms-overflow-style: none; /* Edge, Internet Explorer */
-  scrollbar-width: none; /* Firefox */
-  overflow-y: scroll;
+::view-transition-old(*.beat) {
+  animation: 100ms ease both vt-fade-out;
+}
+::view-transition-new(*.beat) {
+  animation: 420ms var(--vt-ease) both vt-heart;
+}
+@keyframes vt-heart {
+  from { transform: scale(.9); opacity: .4; }
+  35% { transform: scale(1.32) rotate(-10deg); }
+  65% { transform: scale(.96) rotate(3deg); }
+  to { transform: none; }
 }
 
-::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
+::view-transition-group(*.fan) {
+  animation-duration: 560ms;
+  animation-timing-function: var(--vt-glide);
+}
+::view-transition-old(*.fan) {
+  animation: none;
+  opacity: 0;
+}
+::view-transition-new(*.fan) {
+  animation: none;
+}
+
+/* Travel journal. Only the landscape is masked. The type has its own clock. */
+::view-transition-group(*.journal-next),
+::view-transition-group(*.journal-prev) {
+  overflow: clip;
+  border-radius: 1.5rem;
+}
+::view-transition-old(*.journal-next),
+::view-transition-old(*.journal-prev) {
+  animation: 680ms var(--vt-glide) both journal-recede;
+}
+::view-transition-new(*.journal-next) {
+  animation: 680ms var(--vt-glide) both journal-right;
+}
+::view-transition-new(*.journal-prev) {
+  animation: 680ms var(--vt-glide) both journal-left;
+}
+@keyframes journal-recede {
+  to { transform: scale(1.09); filter: brightness(.65); }
+}
+@keyframes journal-right {
+  from { clip-path: inset(0 0 0 100%); transform: scale(1.12); }
+  to { clip-path: inset(0); transform: none; }
+}
+@keyframes journal-left {
+  from { clip-path: inset(0 100% 0 0); transform: scale(1.12); }
+  to { clip-path: inset(0); transform: none; }
+}
+::view-transition-group(*.journal-label),
+::view-transition-group(*.journal-heading),
+::view-transition-group(*.journal-caption),
+::view-transition-group(*.journal-overlay) {
+  z-index: 2;
+  overflow: clip;
+}
+::view-transition-old(*.journal-label),
+::view-transition-old(*.journal-heading),
+::view-transition-old(*.journal-caption) {
+  animation: 190ms ease both journal-up;
+}
+::view-transition-new(*.journal-label),
+::view-transition-new(*.journal-heading),
+::view-transition-new(*.journal-caption) {
+  animation: 450ms var(--vt-ease) 180ms both journal-in;
+}
+::view-transition-new(*.journal-heading) { animation-delay: 235ms; }
+::view-transition-new(*.journal-caption) { animation-delay: 295ms; }
+@keyframes journal-up {
+  to { transform: translateY(-75%); opacity: 0; }
+}
+@keyframes journal-in {
+  from { transform: translateY(100%); opacity: 0; }
+}
+
+/* The aircraft crosses above the ticket. The stub opens along the perforation. */
+::view-transition-group(*.ticket-plane) {
+  z-index: 4;
+  animation-duration: 520ms;
+  animation-timing-function: var(--vt-glide);
+}
+::view-transition-image-pair(*.ticket-plane) {
+  animation: 520ms var(--vt-ease) both bank;
+}
+@keyframes bank {
+  45% { transform: translateY(-14px) rotate(-18deg); }
+}
+::view-transition-new(*.ticket-info) {
+  animation: 350ms var(--vt-ease) 160ms both vt-rise-in;
+}
+::view-transition-new(*.ticket-stub) {
+  transform-origin: top;
+  animation: 480ms var(--vt-ease) 240ms both ticket-unfold;
+}
+@keyframes ticket-unfold {
+  from { transform: perspective(460px) rotateX(-85deg); opacity: 0; }
+  to { transform: perspective(460px) rotateX(0); opacity: 1; }
+}
+
+/* Interpolate the frames while preserving the crop of each illustration. */
+::view-transition-group(*.tile) {
+  animation-duration: 580ms;
+  animation-timing-function: var(--vt-glide);
+  overflow: clip;
+  border-radius: .75rem;
+}
+::view-transition-group(*.tile.lead) { z-index: 3; }
+::view-transition-old(*.tile),
+::view-transition-new(*.tile) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 440ms;
+}
+
+/* A clipped navigation stack. Reversing the same curves restores the previous page. */
+::view-transition-group(*.stack-push),
+::view-transition-group(*.stack-pop) {
+  overflow: clip;
+  border-radius: 1.5rem;
+}
+::view-transition-old(*.stack-push),
+::view-transition-new(*.stack-pop) {
+  animation: 490ms var(--vt-glide) both stack-behind;
+  mix-blend-mode: normal;
+}
+::view-transition-new(*.stack-push),
+::view-transition-old(*.stack-pop) {
+  animation: 490ms var(--vt-glide) both stack-front;
+  mix-blend-mode: normal;
+  z-index: 1;
+  box-shadow: -8px 0 32px rgb(0 0 0 / .15);
+}
+::view-transition-old(*.stack-pop),
+::view-transition-new(*.stack-pop) {
+  animation-direction: reverse;
+  animation-timing-function: cubic-bezier(1, 0, .68, .28);
+}
+@keyframes stack-behind {
+  to { transform: translateX(-24%) scale(.92); filter: brightness(.65); }
+}
+@keyframes stack-front {
+  from { transform: translateX(100%); }
 }

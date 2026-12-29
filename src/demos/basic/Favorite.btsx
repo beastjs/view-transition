@@ -1,0 +1,18 @@
+import { ViewTransition, addTransitionType, startTransition, useState } from "octane";
+module
+  const COUNT = { like: "roll-up", unlike: "roll-down", default: "none" };
+
+setup const [liked, setLiked] = useState(false);
+setup
+  const toggle = () => startTransition(() => {
+    addTransitionType(liked ? "unlike" : "like");
+    setLiked(!liked);
+  });
+
+button(type="button" aria-pressed={liked} aria-label="Like" onClick={toggle} className={`flex items-center gap-4 rounded-full border px-8 py-5 text-3xl font-medium shadow-lg ${liked ? "border-accent/30 bg-accent/10 text-accent-text" : "border-line bg-panel-2"}`})
+  ViewTransition(name="heart" update="beat")
+    span
+      svg(width="36" height="36" viewBox="0 0 24 24" fill={liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round" aria-hidden="true")
+        path(d="M12 21 3.8 13A5.8 5.8 0 0 1 12 4.8 5.8 5.8 0 0 1 20.2 13Z")
+  ViewTransition(name="likes" update={COUNT})
+    span(className="tabular-nums") #{liked ? 128 : 127}

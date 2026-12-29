@@ -1,0 +1,36 @@
+import { ViewTransition, startTransition, useState } from "octane";
+module
+  const TILES = ["range", "mist", "eclipse", "tide", "city", "dunes"];
+  const MODES = ["Grid", "Mosaic", "Focus"] as const;
+  type Mode = typeof MODES[number];
+  // Six tracks in each direction. Every layout reuses the same six tiles.
+  const AREAS = {
+    Grid: ["1/1/4/3", "1/3/4/5", "1/5/4/7", "4/1/7/3", "4/3/7/5", "4/5/7/7"],
+    Mosaic: ["1/1/5/4", "1/4/3/7", "3/4/5/6", "3/6/7/7", "5/1/7/3", "5/3/7/6"],
+    Focus: ["1/1/6/7", "6/1/7/3", "6/3/7/4", "6/4/7/5", "6/5/7/6", "6/6/7/7"]
+  };
+
+setup const [mode, setMode] = useState<Mode>("Mosaic");
+setup const [lead, setLead] = useState(0);
+setup
+  const select = (index: number) => startTransition(() => {
+    setLead(index);
+    setMode(mode === "Focus" && lead === index ? "Grid" : "Focus");
+  });
+  const slot = (index: number) => (index - lead + TILES.length) % TILES.length;
+
+div(className="w-full max-w-lg")
+  div(className="mx-auto mb-5 w-full max-w-72 rounded-full border border-line bg-paper p-1")
+    div(className="relative isolate grid grid-cols-3")
+      span(aria-hidden="true" className="absolute inset-y-0 left-0 -z-10 w-1/3 rounded-full bg-ink transition-transform duration-300 ease-out" style={{ transform: `translateX(${MODES.indexOf(mode) * 100}%)` }})
+      each layout in MODES key layout
+        button(type="button" aria-pressed={layout === mode} className={`h-11 rounded-full text-sm ${layout === mode ? "text-paper" : "text-muted"}`} onClick={() => startTransition(() => setMode(layout))}) #{layout}
+  div(className="grid h-[clamp(15rem,67vw,19rem)] grid-cols-6 grid-rows-6 gap-1.5 sm:gap-2")
+    each tile, i in TILES key tile
+      ViewTransition(name={`tile-${tile}`} update={slot(i) === 0 ? "tile lead" : "tile"} onUpdate={(instance) => {
+        ~ for (const animation of instance.group.getAnimations()) {
+        ~   if (Number(animation.effect?.getComputedTiming().duration) > 1) animation.effect?.updateTiming({ delay: slot(i) * 24, fill: "both" });
+        ~ }
+        ~ }})
+        button(type="button" aria-label={`Focus ${tile}`} aria-pressed={mode === "Focus" && i === lead} onClick={() => select(i)} className="overflow-hidden rounded-xl" style={{ gridArea: AREAS[mode][slot(i)] }})
+          img(src={`/prints/${tile}.svg`} alt="" className="size-full object-cover")

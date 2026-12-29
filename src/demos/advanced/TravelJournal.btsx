@@ -1,0 +1,56 @@
+import { ViewTransition, addTransitionType, startTransition, useRef, useState } from "octane";
+module
+  const PAGES = [
+    { place: "Madeira", country: "Portugal", art: "tide", text: "Sailing west along the cliffs of Ponta do Sol." },
+    { place: "Nagano", country: "Japan", art: "mist", text: "An early walk through the cedars of Togakushi." },
+    { place: "Merzouga", country: "Morocco", art: "dunes", text: "Following the shifting ridges of Erg Chebbi." },
+    { place: "Banff", country: "Canada", art: "range", text: "The last light on the peaks above Vermilion Lakes." }
+  ];
+  const WIPE = { next: "journal-next", previous: "journal-prev", default: "fade" };
+
+setup const [page, setPage] = useState(0);
+setup const origin = useRef<number | null>(null);
+setup const entry = PAGES[page];
+setup
+  const turn = (delta: number) => startTransition(() => {
+    addTransitionType(delta > 0 ? "next" : "previous");
+    setPage(p => (p + delta + PAGES.length) % PAGES.length);
+  });
+  // Let the browser handle vertical scrolling, including a cancelled swipe.
+  const release = (x: number) => {
+    if (origin.current !== null && Math.abs(x - origin.current) > 48) turn(x < origin.current ? 1 : -1);
+    origin.current = null;
+  };
+
+section(className="w-full max-w-2xl" aria-label="Travel journal")
+  div(
+    ~ className="relative h-72 touch-pan-y touch-pinch-zoom select-none overflow-hidden rounded-3xl bg-black text-white sm:h-80"
+    ~ onPointerDown={(e) => { if (e.isPrimary) { origin.current = e.clientX; e.currentTarget.setPointerCapture(e.pointerId); } }}
+    ~ onPointerCancel={() => { origin.current = null; }}
+    ~ onPointerUp={(e) => { if (e.isPrimary) release(e.clientX); }}
+    ~ )
+    // The moving mask exposes the next landscape while the old one recedes.
+    ViewTransition(name="journal-photo" update={WIPE})
+      div(className="absolute inset-0 rounded-3xl bg-cover bg-center" style={{ backgroundImage: `linear-gradient(#060419b3, transparent 34%, #07041645 50%, #0c0815ed), url(/prints/${entry.art}.svg)` }})
+    div(className="absolute inset-0 flex flex-col items-start justify-between p-5 sm:p-8")
+      ViewTransition(name="journal-header" update="journal-overlay")
+        p(className="flex w-full justify-between font-mono text-xs uppercase tracking-widest")
+          span Field notes
+          span 0#{page + 1} / 0#{PAGES.length}
+      div(aria-live="polite")
+        ViewTransition(name="journal-country" update="journal-label")
+          p(className="mb-2 font-mono text-[11px] tracking-[.18em] uppercase") #{entry.country}
+        ViewTransition(name="journal-title" update="journal-heading")
+          h3(className="font-serif text-[clamp(2.4rem,11vw,5rem)] leading-none tracking-[-.055em]") #{entry.place}
+        ViewTransition(name="journal-caption" update="journal-caption")
+          p(className="mt-3 max-w-96 text-sm leading-snug text-white/90") #{entry.text}
+  nav(aria-label="Journal pages" className="mt-4 flex items-center justify-between gap-3")
+    button(type="button" aria-label="Previous page" className="vt-btn size-11 text-lg" onClick={() => turn(-1)}) ←
+    div(className="flex flex-1 justify-center")
+      each item, i in PAGES key item.art
+        button(type="button" aria-label={item.place} aria-current={page === i ? "page" : undefined} className="relative flex h-11 w-full max-w-14 items-center px-1" onClick={() => { if (page !== i) turn(i - page); }})
+          span(className="h-1 w-full rounded-full bg-line")
+          if page === i
+            ViewTransition(name="journal-marker" share="glide")
+              span(className="absolute inset-x-1 h-1 rounded-full bg-accent")
+    button(type="button" aria-label="Next page" className="vt-btn size-11 text-lg" onClick={() => turn(1)}) →

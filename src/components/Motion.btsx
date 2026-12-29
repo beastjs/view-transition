@@ -1,0 +1,31 @@
+import { useEffect, useRef, useState } from "octane";
+import { mountMotion } from "@/lib/motion";
+import Icon from "./Icon.btsx";
+
+setup const canvas = useRef<HTMLCanvasElement | null>(null);
+setup const scrub = useRef<HTMLInputElement | null>(null);
+setup const player = useRef<ReturnType<typeof mountMotion> | null>(null);
+setup const [paused, setPaused] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+setup const [speed, setSpeed] = useState(1);
+setup
+  useEffect(() => {
+    const motion = mountMotion(canvas.current!, scrub.current!);
+    player.current = motion;
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setPaused(media.matches);
+    media.addEventListener("change", update);
+    return () => {
+      media.removeEventListener("change", update);
+      motion.destroy();
+    };
+  }, []);
+  useEffect(() => player.current?.pause(paused), [paused]);
+  useEffect(() => player.current?.speed(speed), [speed]);
+
+div.motion
+  canvas(ref={canvas} width={640} height={400} aria-label="A trail of coral squares bends and twists through a series of poses.")
+  div.transport
+    button.icon-button(type="button" aria-label={paused ? "Play animation" : "Pause animation"} onClick={() => setPaused(!paused)})
+      Icon(name={paused ? "play" : "pause"} size={16})
+    input(ref={scrub} type="range" aria-label="Animation position" min="0" max="1000" onInput={(e) => { setPaused(true); player.current?.seek(e.currentTarget.valueAsNumber); }})
+    button.speed(type="button" aria-label={`Playback speed ${speed}×, click to change`} title="Change animation speed" onClick={() => setSpeed(speed === 1 ? 0.5 : speed === 0.5 ? 2 : 1)}) #{speed}×

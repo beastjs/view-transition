@@ -10,8 +10,8 @@ setup
     });
   };
 
-div(className="flex items-center justify-center gap-8 w-full h-40")
-  button(type="button" aria-label="Decrement" className="vt-btn size-14 text-2xl" onClick={() => step(-1)}) −
+div(className="flex items-center justify-center gap-5 sm:gap-9 w-full h-40")
+  button(type="button" aria-label="Decrement" className="grid size-13 place-items-center rounded-full border border-line bg-panel-2 text-2xl leading-none sm:size-16 sm:text-3xl" onClick={() => step(-1)}) −
   ViewTransition(name="b-count" update={{ up: "roll-up", down: "roll-down", default: "none" }})
     span(className="min-w-[2ch] text-center text-[clamp(4rem,12vw,8rem)] font-medium leading-none tracking-[-0.06em] tabular-nums") #{count}
-  button(type="button" aria-label="Increment" className="vt-btn size-14 text-2xl" onClick={() => step(1)}) +
+  button(type="button" aria-label="Increment" className="grid size-13 place-items-center rounded-full bg-accent text-2xl leading-none text-black sm:size-16 sm:text-3xl" onClick={() => step(1)}) +

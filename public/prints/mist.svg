@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="a" x2="0" y2="1"><stop stop-color="#3d8688"/><stop offset=".6" stop-color="#f5edb7"/></linearGradient>
+    <path id="pine" d="M0 0l-7 28 4-3-8 21 7-4-10 24 8-4-11 28h34L6 62l8 4L4 42l7 4-8-21 4 3z"/>
+    <g id="trees"><use href="#pine"/><use href="#pine" transform="translate(24 -18) scale(1.25)"/><use href="#pine" x="43" y="5"/><use href="#pine" x="62" y="15"/><use href="#pine" x="77" y="4"/></g>
+  </defs>
+  <path fill="url(#a)" d="M0 0h600v600H0z"/>
+  <circle cx="410" cy="230" r="80" fill="#fff5c2"/>
+  <path fill="#92b497" d="M0 330 196 167l23 20 20-3 115 92 65-22 181 29v317H0z"/>
+  <path fill="#f9f5d6" d="m98 250 98-83 23 20 20-3 65 51-77-26 16 28-44-41-26 26 5-23z"/>
+  <path fill="#559180" d="m0 231 353 133 247-164v400H0z"/>
+  <path fill="#276660" d="m0 400 374-70 226-51v321H0z"/>
+  <g fill="#11434b"><path d="M0 340q223 73 600 122v138H0z"/><use href="#trees" transform="translate(0 256) scale(1.4)"/><use href="#trees" x="118" y="316"/><use href="#trees" x="195" y="337"/><use href="#trees" x="272" y="355"/></g>
+  <g fill="#072d36"><path d="M0 546Q220 504 600 356v244H0z"/><use href="#trees" x="130" y="440"/><use href="#trees" x="198" y="415"/><use href="#trees" transform="translate(281 360) scale(1.4)"/><use href="#trees" transform="translate(398 252) scale(2.3)"/></g>
+</svg>

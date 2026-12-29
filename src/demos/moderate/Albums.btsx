@@ -1,0 +1,36 @@
+import { ViewTransition, startTransition, useState } from "octane";
+module
+  const ALBUMS = [
+    { id: "eclipse", title: "Umbra", artist: "Arc Radio", tracks: ["Earthshine", "Night shift", "Perigee"] },
+    { id: "dunes", title: "Heatwaves", artist: "Oren Vale", tracks: ["Sundial", "Slow dance", "Embers"] },
+    { id: "mist", title: "Still Air", artist: "Hollow Pine", tracks: ["Moss", "After the rain", "A clearing"] }
+  ];
+
+setup const [selected, setSelected] = useState(0);
+setup const album = ALBUMS[selected];
+
+div(className="w-full max-w-md")
+  div(className="flex items-center gap-5 rounded-3xl border border-line bg-paper p-4 sm:gap-7 sm:p-6")
+    // The selected cover leaves its slot and takes the same name here.
+    each current in [album] key current.id
+      ViewTransition(name={`cover-${current.id}`} share="grow round-12")
+        img(src={`/prints/${current.id}.svg`} alt={current.title} className="aspect-square w-2/5 rounded-xl")
+    div(className="min-w-0 flex-1")
+      ViewTransition(name="album-title" update="nudge-forward")
+        div
+          h3(className="text-xl font-semibold tracking-tight sm:text-2xl") #{album.title}
+          p(className="text-xs text-muted sm:text-sm") #{album.artist}
+      ol(className="mt-4 grid gap-1 text-xs sm:text-sm")
+        each track, i in album.tracks key track
+          ViewTransition(enter="rise" exit="fade")
+            li
+              span(className="mr-2 font-mono text-muted") 0#{i + 1}
+              | #{track}
+  div(className="mt-6 flex justify-center gap-4")
+    each record, i in ALBUMS key record.id
+      button(type="button" aria-label={`Show ${record.title}`} aria-pressed={selected === i} className="grid size-16 place-items-center rounded-xl border border-dashed border-line sm:size-20" onClick={() => startTransition(() => setSelected(i))})
+        if selected === i
+          span(className="text-2xl text-accent-text") ♫
+        else
+          ViewTransition(name={`cover-${record.id}`} share="shrink round-12")
+            img(src={`/prints/${record.id}.svg`} alt="" className="w-full rounded-xl")

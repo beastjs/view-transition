@@ -1,6 +1,12 @@
 import type { ComponentBody } from 'octane'
 
-import sources from 'virtual:demo-sources'
+import Favorite from './basic/Favorite.btsx'
+import Albums from './moderate/Albums.btsx'
+import TravelJournal from './advanced/TravelJournal.btsx'
+import BoardingPass from './advanced/BoardingPass.btsx'
+import Mosaic from './advanced/Mosaic.btsx'
+import PageStack from './advanced/PageStack.btsx'
+import PrintStack from './advanced/PrintStack.btsx'
 import Dashboard from './advanced/Dashboard.btsx'
 import ProductMorph from './advanced/ProductMorph.btsx'
 import SwipeDeck from './advanced/SwipeDeck.btsx'
@@ -29,71 +35,68 @@ export interface Demo {
   /** Where the pattern comes from in the VT_* guides, or `new` for additions. */
   origin: string
   file: string
-  source: string
   component: ComponentBody
 }
 
 export interface Tier {
   id: TierId
-  index: string
   label: string
-  headline: string
-  intro: string
   demos: Demo[]
 }
 
-const demo = (file: string, component: ComponentBody, meta: Omit<Demo, 'file' | 'source' | 'component'>): Demo => ({
+const demo = (file: string, component: ComponentBody, meta: Omit<Demo, 'file' | 'component'>): Demo => ({
   ...meta,
-  file: file.replace('./', 'src/demos/'),
-  source: (sources[file] ?? '').trimEnd(),
+  file,
   component
 })
 
 export const TIERS: Tier[] = [
   {
     id: 'basic',
-    index: '01',
     label: 'basic',
-    headline: 'one boundary, one idea',
-    intro:
-      'Wrap the part that changes, start the update with startTransition, and the browser does the rest. Each demo adds exactly one prop.',
     demos: [
       demo('./basic/Counter.btsx', Counter, {
         id: 'counter',
-        title: 'Counter',
-        blurb: 'An update animation whose class is picked per transition type — digits roll up on +, down on −.',
+        title: 'Rolling counter',
+        blurb: 'Use + and − to change the count. The transition type tells the digits which way to roll.',
         apis: ['update', 'addTransitionType', 'class map'],
         origin: 'VT_MOD §1 · text morph'
       }),
+      demo('./basic/Favorite.btsx', Favorite, {
+        id: 'favorite',
+        title: 'Like button',
+        blurb: 'Tap the heart to like or unlike. The heart springs back into place as the count rolls up or down.',
+        apis: ['update', 'addTransitionType', 'keyframes'],
+        origin: 'new'
+      }),
       demo('./basic/ToggleCard.btsx', ToggleCard, {
         id: 'toggle-card',
-        title: 'Card Morph',
+        title: 'Card morph',
         blurb:
-          'Two layouts share names, so the pill becomes the card. Only the larger snapshot is drawn, clipped to the moving box, so nothing balloons.',
+          'Open the postcard and close it again. The picture and title each have a shared name so they can move independently of the frame.',
         apis: ['share', 'addTransitionType', 'grow / unfold', 'nested boundaries'],
         origin: 'VT_beast §1 · simple view transition'
       }),
       demo('./basic/Tabs.btsx', Tabs, {
         id: 'tabs',
-        title: 'Tabs',
-        blurb:
-          'The underline unmounts under one tab and mounts under another — that is a share. The panel nudges the way you travel, picked by transition type.',
+        title: 'Sliding tabs',
+        blurb: 'Switch tabs to move the underline. The new panel slides in from the direction of your selection.',
         apis: ['share', 'addTransitionType', 'update map'],
         origin: 'VT_MOD §2 · tabs'
       }),
       demo('./basic/Toasts.btsx', Toasts, {
         id: 'toasts',
-        title: 'Pop In/Out',
+        title: 'Notifications',
         blurb:
-          'A custom class name — pop — styled once in CSS and reused for both enter and exit. Siblings glide into the gap.',
+          'Send a notification or dismiss one. The same pop animation handles both actions while the other messages settle into place.',
         apis: ['enter', 'exit', 'custom class'],
         origin: 'VT_MOD §7 · custom choreography'
       }),
       demo('./basic/SortList.btsx', SortList, {
         id: 'sort-list',
-        title: 'List Reorder',
+        title: 'List reorder',
         blurb:
-          'The rows stay put; only their text travels to the new slot. A per-row class adds depth: text moving up lifts over text sinking down.',
+          'Sort the list by name, role, or year. The row numbers stay in place as each person moves to a new position.',
         apis: ['name per item', 'update per row', 'image-pair'],
         origin: 'VT_beast §3 · list reordering'
       })
@@ -101,49 +104,53 @@ export const TIERS: Tier[] = [
   },
   {
     id: 'moderate',
-    index: '02',
     label: 'moderate',
-    headline: 'shared elements & direction',
-    intro:
-      'Names that cross components, lists that enter and exit, transitions that know which way they are going, and data that arrives late.',
     demos: [
+      demo('./moderate/Albums.btsx', Albums, {
+        id: 'player',
+        title: 'Album browser',
+        blurb:
+          'Pick a cover. It grows into the featured slot as the previous album slides back into the collection.',
+        apis: ['share', 'grow / shrink', 'enter / exit'],
+        origin: 'new'
+      }),
       demo('./moderate/ExpandCard.btsx', ExpandCard, {
         id: 'expand-card',
-        title: 'Shuffle Card',
+        title: 'Expanding cards',
         blurb:
-          'One persistent boundary per card updates the frame — unfold, fold or stretch, by its role — while shared art and titles fly on their own paths.',
+          'Select a card to bring it to the front. Its neighbors stretch to fill the space. Select it again to restore the row.',
         apis: ['update per role', 'nested share', 'text-zoom', 'round-*'],
         origin: 'VT_MOD §3 · expandable card'
       }),
       demo('./moderate/Lightbox.btsx', Lightbox, {
         id: 'lightbox',
-        title: 'Gallery',
+        title: 'Image gallery',
         blurb:
-          'The thumbnail grows into the full view as one cropped image while the backdrop fades on its own layer. A placeholder holds the slot so nothing jumps.',
+          'Open a thumbnail to expand it while the backdrop fades in. Click the image or press Escape to return it to its slot.',
         apis: ['share grow / shrink', 'enter / exit fade', 'round-12'],
         origin: 'VT_MOD §4 · image gallery'
       }),
       demo('./moderate/FilterList.btsx', FilterList, {
         id: 'filter-list',
-        title: 'Filter Keyword',
+        title: 'Live filter',
         blurb:
-          'Each keystroke schedules the list update as a transition: matches rise in, misses sink out, and survivors glide.',
+          'Type a few letters. Matches rise into view, other names sink away, and the remaining items slide into their new positions.',
         apis: ['enter', 'exit', 'update', 'empty'],
         origin: 'VT_MOD §5 · filterable list'
       }),
       demo('./moderate/Routes.btsx', Routes, {
         id: 'routes',
-        title: 'Directional Routes',
+        title: 'Page navigation',
         blurb:
-          'addTransitionType("forward" | "backward") selects which slide the enter and exit class maps resolve to.',
+          'Choose a page or use the arrows. The incoming and outgoing pages slide in the direction you travel.',
         apis: ['addTransitionType', 'enter map', 'exit map'],
         origin: 'VT_MOD §6 · SPA route transitions'
       }),
       demo('./moderate/SuspenseProfile.btsx', SuspenseProfile, {
         id: 'suspense',
-        title: 'Suspense-Aware Swap',
+        title: 'Async profile',
         blurb:
-          'The transition holds the old profile while the new one loads. Then the old lines slide away, the portrait irises open with a ring pulse, and the new lines rise one by one.',
+          'Choose a name. The current profile stays visible while the next one loads, then the portrait opens and the details appear line by line.',
         apis: ['useTransition', 'try / pending', 'keyed enter / exit', 'stagger classes'],
         origin: 'VT_MOD §8 · async suspense'
       })
@@ -151,49 +158,81 @@ export const TIERS: Tier[] = [
   },
   {
     id: 'advanced',
-    index: '03',
     label: 'advanced',
-    headline: 'choreography',
-    intro:
-      'Whole-page reveals, multi-element morphs, imperative timing through the instance API, gestures, and transitions run in sequence.',
     demos: [
+      demo('./advanced/TravelJournal.btsx', TravelJournal, {
+        id: 'journal',
+        title: 'Travel journal',
+        blurb: 'Swipe across the landscape or use the arrows to turn the page. The image wipes in from the direction of travel as the title and caption rise in sequence.',
+        apis: ['addTransitionType', 'clip-path', 'staggered text'],
+        origin: 'new'
+      }),
+      demo('./advanced/BoardingPass.btsx', BoardingPass, {
+        id: 'pass',
+        title: 'Boarding pass',
+        blurb: 'Open a flight and return to the list. The airport codes travel with the aircraft while the ticket opens along the perforation.',
+        apis: ['share', 'text-zoom', 'perspective'],
+        origin: 'new'
+      }),
+      demo('./advanced/Mosaic.btsx', Mosaic, {
+        id: 'mosaic',
+        title: 'Mosaic layouts',
+        blurb: 'Switch layouts or tap any print to bring it into focus. The other prints flow into a strip below it. Tap the featured print to return to the grid.',
+        apis: ['CSS grid', 'onUpdate', 'updateTiming'],
+        origin: 'new'
+      }),
+      demo('./advanced/PageStack.btsx', PageStack, {
+        id: 'pages',
+        title: 'Page stack',
+        blurb: 'Open a category and choose a preference, then navigate back. The previous page recedes behind the new one. Settings only change inside this demo.',
+        apis: ['addTransitionType', 'stack-push', 'stack-pop'],
+        origin: 'new'
+      }),
+      demo('./advanced/PrintStack.btsx', PrintStack, {
+        id: 'stack',
+        title: 'Print stack',
+        blurb:
+          'Spread the prints into a grid, then stack them again. Each print keeps its name and starts moving just after its neighbor.',
+        apis: ['onUpdate', 'getAnimations', 'updateTiming'],
+        origin: 'new'
+      }),
       demo('./advanced/ThemeReveal.btsx', ThemeReveal, {
         id: 'theme-reveal',
-        title: 'Circular Theme',
+        title: 'Theme reveal',
         blurb:
-          'The whole site flips theme through a clip-path circle that opens from your cursor. Try it — it is not confined to the box.',
+          'Click anywhere on the circle to change the theme. A circular mask expands from that point to cover the whole page.',
         apis: ['addTransitionType', ':active-view-transition-type', 'root'],
         origin: 'VT_MOD §9 · dark mode reveal'
       }),
       demo('./advanced/ProductMorph.btsx', ProductMorph, {
         id: 'product-morph',
-        title: 'List + Detail',
+        title: 'Add to bag',
         blurb:
-          'Image, tag, name and price each carry their own shared name: the picture grows, the text zooms, the others sink away. Bonus: Add to bag lifts the picture up to the bag’s row, shrinking, then slides it in; the bag bumps as it lands.',
+          'Choose a product, then add it to the bag. A copy of its picture shrinks, rises to the top, and slides into the bag.',
         apis: ['share × 4', 'text-zoom', 'onShare path', 'flushSync', 'bump / late'],
         origin: 'VT_ADV §1 · multi-shared element'
       }),
       demo('./advanced/TaskBoard.btsx', TaskBoard, {
         id: 'task-board',
-        title: 'Staggered Board',
+        title: 'Task board',
         blurb:
-          'onUpdate hands you the ViewTransitionInstance; delaying each card by its index turns a re-sort into a cascade.',
+          'Sort by title or priority, or click a task to advance it. A short delay based on the row index makes the cards move in sequence.',
         apis: ['onUpdate', 'ViewTransitionInstance', 'getAnimations'],
         origin: 'VT_ADV §2 · staggered list'
       }),
       demo('./advanced/SwipeDeck.btsx', SwipeDeck, {
         id: 'swipe-deck',
-        title: 'Swipe Deck',
+        title: 'Swipe deck',
         blurb:
-          'Drag past the threshold and the card flings out from wherever your finger left it. The deck steps forward and a new card grows in from behind — layered explicitly, since snapshots ignore z-index.',
+          'Drag left to skip a destination or right to keep it. The card flies out from the release point and the next card steps forward.',
         apis: ['pointer events', 'exit map', 'deck-up / deck-in', 'layering'],
         origin: 'VT_ADV §4 · gesture-driven'
       }),
       demo('./advanced/Wizard.btsx', Wizard, {
         id: 'wizard',
-        title: 'Stepper Flow',
+        title: 'Step indicator',
         blurb:
-          'The step leaves piece by piece — choices, then question — and your answer slips through a portal: out its own left edge, into the list from the right. Back plays it mirrored.',
+          'Pick an answer and continue. The question slides away as the answer moves into the summary. Go back to reverse the sequence.',
         apis: ['enter / exit maps', 'w1–w5 waits', 'portal-to / portal-from', 'addTransitionType'],
         origin: 'VT_MOD §10 · VT_ADV §5'
       }),
@@ -201,28 +240,12 @@ export const TIERS: Tier[] = [
         id: 'dashboard',
         title: 'Dashboard',
         blurb:
-          'Grid, list or table: the same provider panels and text travel to new places, and the table adds columns. Click one for details — its panel unfolds and its facts glide into place. Compact is plain CSS.',
+          'Switch between grid, list, and table, then open a provider. The same names keep each label and value connected across layouts.',
         apis: ['grid / list / table', 'details via share', 'text-zoom', 'CSS width transition'],
         origin: 'VT_ADV §6 · nested orchestration'
       })
     ]
   }
-  // {
-  //   id: 'hyper',
-  //   index: '04',
-  //   label: 'hyper',
-  //   headline: 'hyper transitions',
-  //   intro: 'Hyper transitions',
-  //   demos: [
-  //     demo('./hyper/MultiDimensional.btsx', MultiDimensional, {
-  //       id: 'multi-dimensional',
-  //       title: 'Multi-Dimensional',
-  //       blurb: 'Pan through space, zoom in, and move between time layers. Each card keeps its place as the scene changes.',
-  //       apis: ['4D navigation', 'keyed enter / exit', 'glide'],
-  //       origin: 'new'
-  //     })
-  //   ]
-  // }
 ]
 
 export const DEMO_COUNT = TIERS.reduce((total, tier) => total + tier.demos.length, 0)

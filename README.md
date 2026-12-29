@@ -1,9 +1,9 @@
-# Perfected Transitions
+# View Transitions
 
-A showcase of `<ViewTransition>` in [Octane](https://octanejs.dev/), written in
-[Beast](https://www.npmjs.com/package/beast-tsrx) (`.btsx`). The look borrows
-from [okc.media](https://okc.media/en/): charcoal, large lowercase type, and
-very little chrome.
+An interactive guide to `<ViewTransition>` in [Octane](https://octanejs.dev/),
+written in [Beast](https://www.npmjs.com/package/beast-tsrx) (`.btsx`).
+Use the hero controls to pause, scrub, or change playback speed. Slow motion
+in the gallery applies to the live demos.
 
 ```bash
 bun install
@@ -31,17 +31,30 @@ This app does not require server-side environment variables. Vite embeds any
 `VITE_` variables into the browser bundle at build time, so do not put secrets
 in them.
 
-Sixteen live examples in three tiers. Every page section shows the example
-running next to its exact source:
+## Example gallery
 
-| Tier     | Examples                                                                                     |
-| -------- | -------------------------------------------------------------------------------------------- |
-| basic    | rolling counter · compact ↔ detail · shared underline · pop in/out · list reorder            |
-| moderate | magic-move card · gallery → lightbox · filter with enter/exit · directional routes · Suspense |
-| advanced | circular theme reveal · list → detail ×4 · staggered board · swipe deck · wizard · orchestrated layout |
+| Tier | Examples |
+| --- | --- |
+| Basic | Rolling counter, like button, card morph, sliding tabs, notifications, list reorder |
+| Moderate | Album browser, expanding cards, image gallery, live filter, page navigation, async profile |
+| Advanced | Travel journal, boarding pass, mosaic layouts, page stack, print stack, theme reveal, add to bag, task board, swipe deck, step indicator, dashboard |
+
+On a phone, swipe the example list horizontally or tap the list icon to jump
+to any example in the tier. In Travel journal, swipe the illustration to change
+pages. Page stack keeps its preferences local to the preview.
+
+Each preview keeps its state while you inspect or copy the code. The source
+tabs load on demand. **BTSX** shows the original Beast file, **TSRX** shows
+the Beast compiler output, and **TSX** is a React port generated from the
+same template tree. The TSX examples target React with `ViewTransition`
+and `addTransitionType` support. The live preview runs the Octane version.
+
+**CSS** includes the transition rules, keyframes, and shared styles for each
+demo. The examples use Tailwind CSS 4. When reusing one, bring along any
+referenced artwork in `public/prints` and local imports from `src/lib`.
 
 Patterns come from `VT_beast.md`, `VT_MOD_beast.md` and `VT_ADV_beast.md`, and
-each example says which section it's based on. Some APIs in those notes don't
+the registry records their origins. Some APIs in those notes don't
 exist in Octane (`useViewTransition`, a `mode` prop, `group`/`types` props), so
 the examples use the real ones: `startTransition`, `addTransitionType`,
 `enter`/`exit`/`update`/`share` class maps, and `onUpdate` with a
@@ -203,8 +216,7 @@ A few ways to use it:
 - **A custom class** changes how it looks. `update="fade"` gives a softer
   cross-fade.
 - **`"none"` on a wrapper** keeps the wrapper still while the boundaries inside
-  it animate. The page frame does this: see `update="none"` in
-  `src/components/DemoFrame.btsx` and on the tier wrapper in `src/App.btsx`.
+  it animate.
 
 ### `share`
 
@@ -366,19 +378,29 @@ The notes in `VT_*.md` mention a few APIs that don't exist here:
 ## Layout
 
 ```text
+build/
+  sources.ts                    source generation for the gallery
+  sources.test.ts               CSS checks and React TSX type checks
 src/
-  App.btsx                 shell: header, hero, and a one-screen demo section
-                           (tier bar → demo tabs → the open demo filling the rest)
-  components/DemoFrame.btsx  preview/source frame around each example
-  demos/{basic,moderate,advanced}/*.btsx   one self-contained example per file
-  demos/index.ts           tier and example metadata
-  lib/theme.ts             theme context + circular reveal
-  lib/highlight.ts         small BTSX highlighter for the source tab
-  style.css                tokens, theme, and every ::view-transition-* rule
+  App.btsx                      navigation, theme, and gallery selections
+  components/Motion.btsx        hero controls
+  components/DemoFrame.btsx     preview and source viewer
+  components/Icon.btsx          navigation and toolbar icons
+  demos/{basic,moderate,advanced}/*.btsx
+  demos/index.ts                tier and example metadata
+  lib/motion.ts                 canvas animation
+  lib/theme.ts                  theme context and circular reveal
+  lib/highlight.ts              source highlighter
+  gallery.css                   responsive layout
+  style.css                     theme, shared components, and view transitions
 ```
 
+Run `bun run check` to type-check the app, test the generated examples, and
+build the production site.
+
 To add an example, create a `.btsx` file under `src/demos/<tier>/` and register
-it in `src/demos/index.ts`. Its source shows up in the page on its own through
+it in `src/demos/index.ts`. Add an icon keyed by its ID in `src/components/Icon.btsx`.
+Its source appears automatically through
 the `virtual:demo-sources` module in `vite.config.ts`.
 
 ## Things to know

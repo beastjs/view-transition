@@ -24,13 +24,13 @@ setup
   };
 
 div(className="w-full max-w-xs md:max-w-xl")
-  nav(role="tablist" aria-label="Sections" className="flex gap-8 border-b border-line")
+  nav(role="tablist" aria-label="Sections" className="flex justify-between sm:justify-start sm:gap-8 border-b border-line")
     each t in TABS key t
       button(
         ~ type="button"
         ~ role="tab"
         ~ aria-selected={tab === t}
-        ~ className={`vt-focus relative cursor-pointer border-0 bg-transparent pb-4 text-base md:text-2xl tracking-[-0.03em] transition-colors ${tab === t ? "text-ink" : "text-muted hover:text-ink"}`}
+        ~ className={`vt-focus relative cursor-pointer border-0 bg-transparent pb-4 text-sm sm:text-base md:text-2xl tracking-[-0.03em] transition-colors ${tab === t ? "text-ink" : "text-muted hover:text-ink"}`}
         ~ onClick={() => select(t)}
         ~ )
         | #{t}

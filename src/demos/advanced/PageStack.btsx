@@ -1,0 +1,64 @@
+import { ViewTransition, addTransitionType, startTransition, useState } from "octane";
+module
+  const GROUPS = [
+    { title: "Appearance", icon: "◐", color: "#8064ed", settings: [
+      { name: "Theme", values: ["System", "Light", "Dark"] },
+      { name: "Text size", values: ["Medium", "Small", "Large"] },
+      { name: "Contrast", values: ["Standard", "High"] }
+    ] },
+    { title: "Notifications", icon: "✳", color: "#e86035", settings: [
+      { name: "Messages", values: ["Everyone", "Friends", "Off"] },
+      { name: "Summary", values: ["Daily", "Weekly", "Off"] },
+      { name: "Sounds", values: ["Chime", "Pulse", "Muted"] }
+    ] },
+    { title: "Privacy", icon: "◎", color: "#158465", settings: [
+      { name: "Profile", values: ["Public", "Private"] },
+      { name: "Activity", values: ["Friends", "Everyone", "Hidden"] },
+      { name: "Location", values: ["Off", "In use"] }
+    ] }
+  ];
+  const PAGE = { push: "stack-push", pop: "stack-pop", default: "fade" };
+
+setup const [path, setPath] = useState<number[]>([]);
+setup const [prefs, setPrefs] = useState<Record<string, string>>({});
+setup const group = GROUPS[path[0]];
+setup const option = group?.settings[path[1]];
+setup
+  const navigate = (next: number[]) => startTransition(() => {
+    addTransitionType(next.length > path.length ? "push" : "pop");
+    setPath(next);
+  });
+  const back = () => navigate(path.slice(0, -1));
+
+div(className="w-full max-w-sm overflow-hidden rounded-3xl border border-line bg-paper shadow-xl")
+  // Each change of depth updates one fixed viewport. The two snapshots
+  // move at different speeds so the page below appears to recede.
+  ViewTransition(name="settings-page" update={PAGE})
+    section(className="min-h-80 rounded-3xl bg-paper p-4 sm:p-5")
+      div(className="flex h-11 items-center justify-between")
+        if group
+          button(type="button" className="flex min-h-11 items-center text-sm text-accent-text" onClick={back}) ← #{option ? group.title : "Settings"}
+        else
+          span(className="font-mono text-xs uppercase tracking-widest text-muted") Preferences
+        span(className="flex gap-1.5" aria-label={`Level ${path.length + 1} of 3`})
+          each n in [0,1,2] key n
+            span(className={`size-1.5 rounded-full ${n === path.length ? "bg-accent" : "bg-line"}`})
+      h3(className="my-3 text-2xl font-semibold tracking-tight" aria-live="polite") #{option?.name ?? group?.title ?? "Settings"}
+      div(className="divide-y divide-line rounded-2xl bg-panel-2 px-4")
+        if option
+          each value in option.values key value
+            button(type="button" className="flex min-h-14 w-full items-center justify-between text-sm" aria-pressed={(prefs[option.name] ?? option.values[0]) === value} onClick={() => setPrefs(prev => ({ ...prev, [option.name]: value }))})
+              | #{value}
+              if (prefs[option.name] ?? option.values[0]) === value
+                span(className="text-lg text-accent-text") ✓
+        elseif group
+          each setting, i in group.settings key setting.name
+            button(type="button" className="flex min-h-14 w-full items-center justify-between gap-2 text-sm" onClick={() => navigate([...path, i])})
+              | #{setting.name}
+              span(className="text-muted") #{prefs[setting.name] ?? setting.values[0]} ›
+        else
+          each item, i in GROUPS key item.title
+            button(type="button" className="flex min-h-14 w-full items-center gap-3 text-sm" onClick={() => navigate([i])})
+              span(className="grid size-8 place-items-center rounded-lg text-xl text-white" style={{ backgroundColor: item.color }} aria-hidden="true") #{item.icon}
+              | #{item.title}
+              span(className="ml-auto text-xl text-muted" aria-hidden="true") ›

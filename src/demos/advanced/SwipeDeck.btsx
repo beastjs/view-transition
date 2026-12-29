@@ -3,11 +3,11 @@ module
   type Direction = "left" | "right";
   interface Card { title: string; place: string; art: string }
   const DECK: Card[] = [
-    { title: "Lisbon", place: "Portugal", art: "art-3" },
-    { title: "Osaka", place: "Japan", art: "art-2" },
-    { title: "Reykjavík", place: "Iceland", art: "art-4" },
-    { title: "Oaxaca", place: "Mexico", art: "art-1" },
-    { title: "Tbilisi", place: "Georgia", art: "art-6" }
+    { title: "Lisbon", place: "Portugal", art: "city" },
+    { title: "Osaka", place: "Japan", art: "tide" },
+    { title: "Reykjavík", place: "Iceland", art: "mist" },
+    { title: "Oaxaca", place: "Mexico", art: "dunes" },
+    { title: "Tbilisi", place: "Georgia", art: "range" }
   ];
   const THRESHOLD = 90;
   const FLING = { left: "fling-left", right: "fling-right", default: "fade" };
@@ -54,10 +54,10 @@ div(className="flex w-full flex-col items-center gap-6")
     each item in visible key item.position
       ViewTransition(name={`a-deck-${item.position}`} exit={FLING} enter="deck-in" update="deck-up")
         article(
-          ~ className={`art ${item.card.art} absolute inset-0 flex touch-none flex-col justify-end rounded-[1.5rem] p-5 text-white shadow-[0_24px_48px_rgba(0,0,0,0.35)] select-none ${item.position === top ? "cursor-grab active:cursor-grabbing" : ""}`}
-          ~ style={item.position === top
+          ~ className={`art absolute inset-0 flex touch-none flex-col justify-end rounded-[1.5rem] p-5 text-white shadow-[0_24px_48px_rgba(0,0,0,0.35)] select-none ${item.position === top ? "cursor-grab active:cursor-grabbing" : ""}`}
+          ~ style={{ backgroundImage: `linear-gradient(transparent 40%, #08091bc9), url(/prints/${item.card.art}.svg)`, ...(item.position === top
           ~   ? { transform: `translateX(${dx}px) rotate(${dx / 14}deg)`, transition: returning ? "transform 240ms ease" : "none", zIndex: 3 }
-          ~   : { transform: `translateY(${(item.position - top) * 14}px) scale(${1 - (item.position - top) * 0.06})`, zIndex: 3 - (item.position - top) }}
+          ~   : { transform: `translateY(${(item.position - top) * 14}px) scale(${1 - (item.position - top) * 0.06})`, zIndex: 3 - (item.position - top) }) }}
           ~ onPointerDown={item.position === top ? onDown : undefined}
           ~ onPointerMove={item.position === top ? onMove : undefined}
           ~ onPointerUp={item.position === top ? onUp : undefined}
@@ -66,7 +66,7 @@ div(className="flex w-full flex-col items-center gap-6")
           ~ )
           h3(className="m-0 text-3xl font-medium tracking-[-0.04em]") #{item.card.title}
           p(className="m-0 text-sm opacity-80") #{item.card.place}
-  div(className="flex items-center gap-3")
-    button.vt-btn(type="button" onClick={() => dismiss("left")}) ← skip
-    span(className="min-w-16 text-center font-mono text-xs text-muted") kept #{kept}
-    button.vt-btn(type="button" onClick={() => dismiss("right")}) keep →
+  div(className="flex items-center gap-1 sm:gap-3")
+    button.vt-btn(className="px-3 sm:px-4" type="button" onClick={() => dismiss("left")}) ← skip
+    span(className="min-w-14 text-center font-mono text-xs text-muted") kept #{kept}
+    button.vt-btn(className="px-3 sm:px-4" type="button" onClick={() => dismiss("right")}) keep →
